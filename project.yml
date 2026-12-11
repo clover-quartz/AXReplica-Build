@@ -1,0 +1,147 @@
+# project.yml — XcodeGen 工程定义
+#
+# 生成：xcodegen generate --spec project.yml
+#
+name: AXReplica
+
+options:
+  bundleIdPrefix: com.axreplica
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+    ARCHS: arm64
+    ONLY_ACTIVE_ARCH: NO
+    GCC_C_LANGUAGE_STANDARD: gnu11
+    CLANG_CXX_LANGUAGE_STANDARD: c++17
+    CLANG_ENABLE_MODULES: YES
+    CLANG_ENABLE_OBJC_ARC: YES
+    CLANG_WARN_DOCUMENTATION_COMMENTS: NO
+    CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER: NO
+    GCC_WARN_UNDECLARED_SELECTOR: NO
+    GCC_WARN_IMPLICIT_FUNCTION_DECLARATION: NO
+    CLANG_WARN_IMPLICIT_FUNCTION_DECLARATION: NO
+    CODE_SIGN_IDENTITY: ""
+    CODE_SIGNING_REQUIRED: NO
+    CODE_SIGNING_ALLOWED: NO
+    CODE_SIGN_ENTITLEMENTS: ""
+    GCC_OPTIMIZATION_LEVEL: "2"
+    STRIP_INSTALLED_PRODUCT: NO
+
+targets:
+  AXReplica:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+
+    sources:
+      - path: main.m
+      - path: AppDelegate.h
+      - path: AppDelegate.m
+
+      - path: Kernel
+        includes:
+          - "*.h"
+          - "*.c"
+
+      - path: Game
+        includes:
+          - "*.h"
+          - "*.c"
+
+      - path: ESP
+        includes:
+          - "*.h"
+          - "*.m"
+
+      - path: Controller
+        includes:
+          - "*.h"
+          - "*.m"
+
+      # ClearSword：内核 R/W 原语
+      - path: Vendor/ClearSword
+        optional: true
+        includes:
+          - "*.c"
+          - "*.h"
+        excludes:
+          - "AppDelegate.h"
+          - "SceneDelegate.h"
+          - "ViewController.h"
+          - "Makefile"
+          - "README.md"
+
+      # XPF：内核符号解析
+      - path: Vendor/XPF/src
+        optional: true
+        includes:
+          - "*.c"
+          - "*.h"
+
+      # ChOma：Mach-O 解析（XPF 的依赖）
+      - path: Vendor/ChOma/src
+        optional: true
+        includes:
+          - "*.c"
+          - "*.h"
+
+      # kernelcache 资源
+      - path: Resources
+        optional: true
+
+    settings:
+      base:
+        INFOPLIST_FILE: Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: com.axreplica.esp
+        PRODUCT_NAME: AXReplica
+        TARGETED_DEVICE_FAMILY: "1,2"
+        HEADER_SEARCH_PATHS:
+          - "$(SRCROOT)/Kernel"
+          - "$(SRCROOT)/Game"
+          - "$(SRCROOT)/ESP"
+          - "$(SRCROOT)/Controller"
+          - "$(SRCROOT)/Vendor/ClearSword"
+          - "$(SRCROOT)/Vendor/XPF/src"
+          - "$(SRCROOT)/Vendor/ChOma/src"
+          - "$(SRCROOT)/Vendor/ChOma"
+        LIBRARY_SEARCH_PATHS:
+          - "$(inherited)"
+        OTHER_LDFLAGS:
+          - "-ObjC"
+          - "-lc++"
+          - "-lz"
+          - "-lbz2"
+          - "-lcompression"
+
+    dependencies:
+      - sdk: Metal.framework
+      - sdk: MetalKit.framework
+      - sdk: QuartzCore.framework
+      - sdk: IOSurface.framework
+      - sdk: IOKit.framework
+      - sdk: UIKit.framework
+      - sdk: Foundation.framework
+      - sdk: Security.framework
+      - sdk: CoreFoundation.framework
+      - sdk: CoreGraphics.framework
+      - sdk: AVFoundation.framework
+      - sdk: libz.tbd
+      - sdk: libbz2.tbd
+      - sdk: libcompression.tbd
+      - sdk: libc++.tbd
+      - sdk: libxpc.tbd
+
+schemes:
+  AXReplica:
+    build:
+      targets:
+        AXReplica: all
+    run:
+      config: Release
+    archive:
+      config: Release
