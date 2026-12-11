@@ -1,0 +1,50 @@
+name: Build AXReplica
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Install xcodegen
+      run: |
+        brew install xcodegen
+    
+    - name: Generate project
+      run: |
+        if [ ! -f project.yml ]; then
+          echo "ERROR: project.yml not found in root"
+          exit 1
+        fi
+        xcodegen --spec project.yml --project ./AXReplica.xcodeproj
+    
+    - name: Build
+      run: |
+        xcodebuild -project AXReplica.xcodeproj \
+          -scheme AXReplica \
+          -configuration Release \
+          -sdk iphoneos \
+          -arch arm64 \
+          CODE_SIGN_IDENTITY="" \
+          CODE_SIGNING_REQUIRED=NO \
+          CODE_SIGNING_ALLOWED=NO \
+          CONFIGURATION_BUILD_DIR=build/Release-iphoneos
+        
+    - name: Package IPA
+      run: |
+        mkdir -p Payload
+        cp -r build/Release-iphoneos/AXReplica.app Payload/
+        zip -r AXReplica.ipa Payload
+        rm -rf Payload
+    
+    - name: Upload Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: AXReplica
+        path: AXReplica.ipa
